@@ -1,6 +1,2 @@
-flask
-flask-cors
-google-cloud-aiplatform
-google-genai
-requests
-dotenv
+gunicorn==23.0.0
+packaging==26.0
