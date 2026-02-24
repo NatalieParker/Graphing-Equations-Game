@@ -1,3 +1,4 @@
 node_modules/
 .env
-dist/      # if using Vite or building output
+.venv/
+dist/
