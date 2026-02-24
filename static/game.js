@@ -670,7 +670,7 @@ async function getHint() {
 async function fetchGeminiHintEquation(levelInfo) {
   // If you run Flask on a different port, update this URL.
   // In production, you should use a relative URL like '/api/hint' behind the same domain.
-  const resp = await fetch('http://127.0.0.1:5174/api/hint', {
+  const resp = await fetch('/api/hint', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(levelInfo)
