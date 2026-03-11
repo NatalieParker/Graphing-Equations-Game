@@ -5,28 +5,45 @@
 }
 
 :root {
-  --bg: #0a0e27;
-  --surface: #151b3d;
-  --grid: #1e2852;
-  --accent1: #00f0ff;
-  --accent2: #ff006e;
-  --accent3: #ffd60a;
-  --text: #e0e7ff;
-  --textDim: #8b92b8;
-  --success: #39ff14;
-  --danger: #ff006e;
+  --bg: #f9fbff;
+  --surface: #ffffff;
+  --grid: #d7deed;
+  --accent1: #434343;
+  --accent2: rgb(49, 49, 50);
+  --accent3: #a0d0ff;
+  --text: #434343;
+  --textDim: #434343;
+  --success: #00ae09;
+  --danger: #cf1717;
 }
 
 body {
-  background: linear-gradient(135deg, #0a0e27 0%, #1a1f4a 100%);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(#e3e7f2 1px, transparent 1px),
+    linear-gradient(90deg, #e3e7f2 1px, transparent 1px),
+    linear-gradient(#fefeff 25%, #fefeff 25%, #fefeff 75%, #fefeff 75%);
+  background-size: 27px 27px, 27px 27px, 128px 128px;
+  background-position: 0 0, 0 0, 0 0;
+  background-attachment: fixed;
   color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Montserrat', sans-serif;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 20px;
   overflow-x: hidden;
+  position: relative;
+  z-index: 0;
+}
+
+.background-gradient {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(172, 214, 255, 0.2) 0%, rgba(249, 251, 255, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* Header */
@@ -37,29 +54,21 @@ header {
 }
 
 h1 {
-  font-family: 'Orbitron', sans-serif;
-  font-weight: 900;
-  font-size: 2.8rem;
-  letter-spacing: 0.05em;
-  background: linear-gradient(135deg, var(--accent1), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
-  animation: glow 3s ease-in-out infinite alternate;
-}
-
-@keyframes glow {
-  from { filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.4)); }
-  to { filter: drop-shadow(0 0 20px rgba(255, 0, 110, 0.4)); }
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 2.6rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  text-transform: uppercase;
+  text-shadow: 0 10px 30px rgba(236, 240, 251, 0.12);
 }
 
 .subtitle {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: var(--textDim);
-  letter-spacing: 0.15em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 /* Difficulty selector */
@@ -72,39 +81,31 @@ h1 {
 
 .diff-btn {
   padding: 10px 24px;
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 2px solid var(--grid);
-  background: var(--surface);
+  border: 1px solid var(--grid);
+  background: #e1e1e1;
   color: var(--textDim);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
+  transition: all 0.2s ease;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(31, 36, 50, 0.08);
 }
 
-.diff-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
-  transition: left 0.5s;
+.diff-btn:hover {
+  border-color: var(--accent1);
+  color: var(--accent1);
+  transform: translateY(-2px);
 }
-
-.diff-btn:hover::before { left: 100%; }
-.diff-btn:hover { border-color: var(--accent1); color: var(--accent1); transform: translateY(-2px); }
 
 .diff-btn.active {
   border-color: var(--accent1);
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(255, 0, 110, 0.1));
+  background: #f0f0f0;
   color: var(--accent1);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(0, 240, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(43, 74, 163, 0.2);
 }
 
 /* Game container */
@@ -119,11 +120,10 @@ h1 {
 /* Canvas area */
 .canvas-area {
   background: var(--surface);
-  border: 2px solid var(--grid);
-  border-radius: 8px;
-  padding: 20px;
+  border: 1px solid var(--grid);
+  border-radius: 16px;
+  padding: 24px;
   position: relative;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 .level-header {
@@ -136,16 +136,16 @@ h1 {
 }
 
 .level-info {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: 0.9rem;
   color: var(--accent1);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
 }
 
 .stats {
   display: flex;
   gap: 16px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--textDim);
 }
 
@@ -158,9 +158,8 @@ h1 {
 canvas {
   display: block;
   width: 100%;
-  border: 1px solid var(--grid);
-  background: linear-gradient(to bottom, #0a0e27 0%, #151b3d 100%);
-  border-radius: 4px;
+  background: radial-gradient(circle at bottom, rgba(122, 163, 218, 0.08), transparent 65%), #fff;
+  border-radius: 8px;
   cursor: crosshair;
 }
 
@@ -173,18 +172,17 @@ canvas {
 
 .panel-section {
   background: var(--surface);
-  border: 2px solid var(--grid);
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--grid);
+  border-radius: 16px;
+  padding: 18px;
 }
 
 .section-title {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--accent1);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
   margin-bottom: 12px;
   display: flex;
@@ -193,8 +191,11 @@ canvas {
 }
 
 .section-title::before {
-  content: '▸';
-  color: var(--accent2);
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
 }
 
 /* Input area */
@@ -205,27 +206,27 @@ canvas {
 }
 
 .input-label {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--textDim);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
 }
 
 #equationInput {
   width: 100%;
-  padding: 12px;
+  padding: 14px 16px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 1rem;
-  background: #0a0e27;
-  border: 2px solid var(--grid);
-  border-radius: 4px;
-  color: var(--accent1);
-  transition: all 0.3s;
+  background: #fff;
+  border: 1px solid var(--grid);
+  border-radius: 12px;
+  color: var(--text);
+  transition: all 0.2s ease;
 }
 
 #equationInput:focus {
   outline: none;
   border-color: var(--accent1);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+  box-shadow: 0 8px 24px rgba(43, 74, 163, 0.2);
 }
 
 .button-row {
@@ -235,44 +236,22 @@ canvas {
 
 button {
   flex: 1;
-  padding: 12px;
-  font-family: 'Orbitron', sans-serif;
+  padding: 12px 20px;
+  font-family: 'Montserrat', sans-serif;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 2px solid var(--grid);
-  background: linear-gradient(135deg, var(--surface), #1a1f4a);
-  color: var(--text);
+  border: none;
+  background: var(-accent1-);
+  color: #fff;
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-button::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: rgba(0, 240, 255, 0.3);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
-}
-
-button:hover::before {
-  width: 300px;
-  height: 300px;
+  border-radius: 999px;
 }
 
 button:hover {
-  border-color: var(--accent1);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 240, 255, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 15px 35px rgba(154, 155, 159, 0.35);
 }
 
 button:active {
@@ -280,26 +259,23 @@ button:active {
 }
 
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 #runBtn {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 0, 110, 0.2));
-  border-color: var(--accent1);
-  color: var(--accent1);
+  background: var(--accent1);
 }
 
 #hintBtn {
-  background: linear-gradient(135deg, rgba(255, 214, 10, 0.2), rgba(255, 140, 0, 0.2));
-  border-color: var(--accent3);
-  color: var(--accent3);
+  background: var(--accent3);
+  color: var(--accent2);
 }
 
 #nextLevelBtn {
-  background: linear-gradient(135deg, rgba(57, 255, 20, 0.2), rgba(0, 200, 83, 0.2));
-  border-color: var(--success);
-  color: var(--success);
+  background: var(--success);
+  box-shadow: 0 10px 30px rgba(45, 156, 114, 0.35);
 }
 
 /* Calculator */
@@ -314,31 +290,32 @@ button:disabled {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.85rem;
   border: 1px solid var(--grid);
-  background: #0a0e27;
+  background: #fff;
   color: var(--text);
   cursor: pointer;
-  border-radius: 2px;
-  transition: all 0.2s;
+  border-radius: 10px;
+  transition: all 0.15s ease;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.05);
 }
 
 .calc-btn:hover {
-  background: var(--grid);
+  background: rgba(131, 141, 172, 0.08);
   border-color: var(--accent1);
-  color: var(--accent1);
 }
 
 .calc-btn.wide { grid-column: span 2; }
-.calc-btn.operator { background: rgba(0, 240, 255, 0.1); color: var(--accent1); }
-.calc-btn.function { background: rgba(255, 0, 110, 0.1); color: var(--accent2); font-size: 0.75rem; }
+.calc-btn.operator { background: rgba(43, 74, 163, 0.08); color: var(--accent1); }
+.calc-btn.function { background: rgba(134, 207, 255, 0.421); color: var(--accent2); font-size: 0.75rem; }
 
 /* Status messages */
 .status-box {
-  padding: 12px;
-  border-radius: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
   font-size: 0.85rem;
   text-align: center;
-  border: 2px solid;
+  border: 1px solid;
   animation: slideIn 0.3s ease-out;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
 }
 
 @keyframes slideIn {
@@ -347,19 +324,19 @@ button:disabled {
 }
 
 .status-error {
-  background: rgba(255, 0, 110, 0.1);
+  background: rgba(204, 70, 100, 0.1);
   border-color: var(--danger);
   color: var(--danger);
 }
 
 .status-success {
-  background: rgba(57, 255, 20, 0.1);
+  background: rgba(45, 156, 114, 0.1);
   border-color: var(--success);
   color: var(--success);
 }
 
 .status-info {
-  background: rgba(0, 240, 255, 0.1);
+  background: rgba(43, 74, 163, 0.1);
   border-color: var(--accent1);
   color: var(--accent1);
 }
@@ -381,8 +358,8 @@ button:disabled {
 .legend-color {
   width: 24px;
   height: 12px;
-  border-radius: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 @media (max-width: 1024px) {

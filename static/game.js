@@ -96,8 +96,8 @@ function toCanvasY(y) {
 function drawGrid() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
-  // Grid lines
-  ctx.strokeStyle = 'rgba(30, 40, 82, 0.5)';
+  // Grid lines (light graph paper tone)
+  ctx.strokeStyle = 'rgba(207, 210, 225, 0.85)';
   ctx.lineWidth = 1;
   
   for (let x = gridConfig.xMin; x <= gridConfig.xMax; x++) {
@@ -119,7 +119,7 @@ function drawGrid() {
   }
   
   // Axes
-  ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+  ctx.strokeStyle = 'rgba(66, 66, 66, 0.72)';
   ctx.lineWidth = 2;
   
   // X-axis
@@ -137,7 +137,7 @@ function drawGrid() {
   ctx.stroke();
   
   // Axis labels
-  ctx.fillStyle = 'rgba(139, 146, 184, 0.6)';
+  ctx.fillStyle = 'rgba(105, 117, 184, 0.6)';
   ctx.font = '11px JetBrains Mono';
   ctx.fillText('x', canvas.width - 15, y0 - 8);
   ctx.fillText('y', x0 + 8, 15);
@@ -150,8 +150,8 @@ function drawLevel() {
   if (!state.currentLevel) return;
   
   // Draw obstacles (now circles)
-  ctx.fillStyle = 'rgba(255, 0, 110, 0.3)';
-  ctx.strokeStyle = '#ff006e';
+  ctx.fillStyle = '#ff892e';
+  ctx.strokeStyle = '#ff892e';
   ctx.lineWidth = 2;
   
   state.currentLevel.obstacles.forEach(obs => {
@@ -168,23 +168,23 @@ function drawLevel() {
   
   // Draw hint path if exists
   if (state.hintPath) {
-    drawPath(state.hintPath, 'rgba(255, 214, 10, 0.4)', true);
+    drawPath(state.hintPath, 'rgba(137, 185, 255, 0.45)', true);
   }
   
   // Draw goal
   const goalX = toCanvasX(state.currentLevel.goalX);
   const goalY = toCanvasY(state.currentLevel.goalY);
   
-  ctx.shadowBlur = 20;
-  ctx.shadowColor = '#39ff14';
-  ctx.fillStyle = '#39ff14';
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = '#312fc5';
+  ctx.fillStyle = '#4070ff';
   ctx.beginPath();
   ctx.arc(goalX, goalY, 8, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
   
   // Goal label
-  ctx.fillStyle = '#39ff14';
+  ctx.fillStyle = '#4070ff';
   ctx.font = 'bold 11px JetBrains Mono';
   ctx.fillText(`(${state.currentLevel.goalX}, ${state.currentLevel.goalY})`, goalX + 12, goalY - 8);
 }
@@ -375,7 +375,7 @@ async function animateCharacter(equation) {
         drawLevel();
         
         // Draw path up to collision point
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
+        ctx.strokeStyle = 'rgba(66, 107, 255, 0.86)';
         ctx.lineWidth = 3;
         ctx.beginPath();
         
@@ -396,8 +396,8 @@ async function animateCharacter(equation) {
         const currentY = toCanvasY(currentPoint.y);
         
         ctx.shadowBlur = 20;
-        ctx.shadowColor = '#ff006e';
-        ctx.fillStyle = '#ff006e';
+        ctx.shadowColor = '#ed4747';
+        ctx.fillStyle = '#ed4747';
         ctx.beginPath();
         ctx.arc(currentX, currentY, 8, 0, Math.PI * 2);
         ctx.fill();
@@ -419,7 +419,7 @@ async function animateCharacter(equation) {
       drawLevel();
       
       // Draw path up to current point
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
+      ctx.strokeStyle = '#4070ff';
       ctx.lineWidth = 3;
       ctx.beginPath();
       
@@ -440,8 +440,8 @@ async function animateCharacter(equation) {
       const currentY = toCanvasY(currentPoint.y);
       
       ctx.shadowBlur = 15;
-      ctx.shadowColor = '#00f0ff';
-      ctx.fillStyle = '#00f0ff';
+      ctx.shadowColor = '#4070ff';
+      ctx.fillStyle = '#4070ff';
       ctx.beginPath();
       ctx.arc(currentX, currentY, 6, 0, Math.PI * 2);
       ctx.fill();

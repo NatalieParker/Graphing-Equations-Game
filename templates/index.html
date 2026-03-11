@@ -9,10 +9,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body>
+    <div class="background-gradient" aria-hidden="true"></div>
 
     <header>
-      <h1>EQUATION PATHFINDER</h1>
-      <div class="subtitle">Navigate with Mathematics</div>
+      <h1 style="margin-top: 1rem;">Graphscape</h1>
+      <div class="subtitle">Navigate any Graph</div>
     </header>
 
     <div class="difficulty-bar">
@@ -101,7 +102,7 @@
         </div>
         
         <!-- Legend -->
-        <div class="panel-section">
+        <!-- <div class="panel-section">
           <div class="section-title">Legend</div>
           <div class="legend">
             <div class="legend-item">
@@ -121,7 +122,7 @@
               <span>Hint Path</span>
             </div>
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
     <script src="{{ url_for('static', filename='game.js') }}"></script>
