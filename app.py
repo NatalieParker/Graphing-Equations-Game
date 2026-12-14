@@ -1,6 +1,9 @@
 import os
+from html import escape
+from pathlib import Path
+
 from dotenv import load_dotenv
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, url_for
 from flask_cors import CORS
 from google import genai
 
@@ -17,7 +20,13 @@ CORS(app)  # dev-only convenience: allows your Vite/HTML app to call this server
 
 @app.get("/")
 def home():
-  return render_template("index.html")
+  page = Path(app.root_path, "index.html").read_text(encoding="utf-8")
+  hint_url = escape(url_for("hint"))
+  return page.replace(
+    "<!-- Flask hint endpoint -->",
+    f'<meta name="hint-api" content="{hint_url}">',
+    1
+  )
 
 
 @app.get("/api/hint")
@@ -57,7 +66,7 @@ No explanation. No markdown. No extra text.
 
 Grid: x in [{xMin}, {xMax}], y in [{yMin}, {yMax}]
 Goal point: ({goalX}, {goalY})
-Obstacles are axis-aligned rectangles given as x1,x2,y1,y2 (y1 is top, y2 is bottom):
+Obstacles are circles given by center coordinates x, y and a radius:
 {obstacles}
 
 Requirements:

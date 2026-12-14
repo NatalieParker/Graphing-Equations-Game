@@ -526,166 +526,88 @@ async function runEquation() {
   }
 }
 
-// Check if entire path collides with obstacles
-function pathCollidesWithObstacle(equation) {
-  for (let x = gridConfig.xMin; x <= gridConfig.xMax; x += 0.05) {
-    try {
-      const y = evaluateEquation(equation, x);
-      if (!isFinite(y)) continue;
-      
-      if (pointCollidesWithObstacle(x, y)) {
-        return true;
-      }
-    } catch (e) {
-      // Continue
-    }
-  }
-  return false;
-}
+function isSolution(equation) {
+  if (typeof equation !== 'string' || !equation.trim()) return false;
 
-// Calculate hint solution
-async function getHint() {
-  if (!state.currentLevel) return;
-  // Prevent spam clicks while we request a hint
-  hintBtn.disabled = true;
-  
-  const goal = state.currentLevel;
-  const obstacles = goal.obstacles;
-  // Basic fallback equation coefficient (used if the AI call fails)
-  const a = goal.goalY / (goal.goalX * goal.goalX);
-  
-  // Try to find a simple solution
-  // let hintEquation = null;
-  
-  // Strategy 1: Try a parabola shifted to pass through the goal
-  // const a = goal.goalY / (goal.goalX * goal.goalX);
-  // hintEquation = `${a.toFixed(3)}*x^2`;
-
-
-  // If nothing works locally, ask the backend (Gemini) for a suggestion.
+  const { goalX, goalY } = state.currentLevel;
   try {
-    showStatus('Thinking of a hint…', 'info');
-
-    const aiEquation = await fetchGeminiHintEquation({
-      goalX: goal.goalX,
-      goalY: goal.goalY,
-      obstacles: goal.obstacles,
-      xMin: gridConfig.xMin,
-      xMax: gridConfig.xMax,
-      yMin: gridConfig.yMin,
-      yMax: gridConfig.yMax
-    });
-
-    if (!aiEquation) {
-      throw new Error('No equation returned.');
+    const compiled = math.compile(normalizeEquation(equation));
+    const yAtGoal = compiled.evaluate({ x: goalX });
+    if (!Number.isFinite(yAtGoal) || Math.abs(yAtGoal - goalY) >= 0.25) return false;
+    // Check the whole graph at a finer interval than the character animation.
+    for (let x = gridConfig.xMin; x <= gridConfig.xMax; x += 0.05) {
+      const y = compiled.evaluate({ x });
+      if (!Number.isFinite(y) || pointCollidesWithObstacle(x, y)) return false;
     }
-
-    console.log('Gemini hint equation:', aiEquation);
-    // Basic safety: validate that the equation parses in math.js
-    evaluateEquation(aiEquation, 0);
-
-    state.hintPath = aiEquation;
-    drawLevel();
-
-    // Helpful messaging based on whether it's collision-free / goal-reaching
-    const hits = pathCollidesWithObstacle(aiEquation);
-    const reaches = checkGoalReached(aiEquation);
-
-    if (reaches && !hits) {
-      showStatus('AI hint shown as dotted line. Try to match it with your own equation!', 'info');
-    } else if (reaches && hits) {
-      showStatus('AI found a goal-reaching curve, but it clips an obstacle. Use it as inspiration!', 'info');
-    } else {
-      showStatus('AI hint shown. It may not perfectly reach the goal—use it as inspiration!', 'info');
-    }
-  } catch (err) {
-    console.error(err);
-    // Fallback: show the parabola anyway
-    state.hintPath = `${a.toFixed(3)}*x^2`;
-    drawLevel();
-    showStatus('Could not reach the hint server. Showing a basic hint path instead.', 'error');
-  } finally {
-    hintBtn.disabled = false;
+    return true;
+  } catch {
+    return false;
   }
-  
-  // if (!pathCollidesWithObstacle(hintEquation) && checkGoalReached(hintEquation)) {
-  //   state.hintPath = hintEquation;
-  //   drawLevel();
-  //   showStatus('Hint shown as dotted line. Try to find your own path!', 'info');
-  //   return;
-  // }
-  
-  // // Strategy 2: Try linear
-  // const m = goal.goalY / goal.goalX;
-  // hintEquation = `${m.toFixed(3)}*x`;
-  
-  // if (!pathCollidesWithObstacle(hintEquation) && checkGoalReached(hintEquation)) {
-  //   state.hintPath = hintEquation;
-  //   drawLevel();
-  //   showStatus('Hint shown as dotted line. Try to find your own path!', 'info');
-  //   return;
-  // }
-  
-  // // Strategy 3: Try cubic
-  // const b = goal.goalY / (goal.goalX * goal.goalX * goal.goalX);
-  // hintEquation = `${b.toFixed(3)}*x^3`;
-  
-  // if (!pathCollidesWithObstacle(hintEquation) && checkGoalReached(hintEquation)) {
-  //   state.hintPath = hintEquation;
-  //   drawLevel();
-  //   showStatus('Hint shown as dotted line. Try to find your own path!', 'info');
-  //   return;
-  // }
-  
-  // // Strategy 4: Try sine wave
-  // const amplitude = goal.goalY;
-  // const frequency = Math.PI / goal.goalX;
-  // hintEquation = `${amplitude.toFixed(3)}*sin(${frequency.toFixed(3)}*x)`;
-  
-  // if (!pathCollidesWithObstacle(hintEquation) && checkGoalReached(hintEquation)) {
-  //   state.hintPath = hintEquation;
-  //   drawLevel();
-  //   showStatus('Hint shown as dotted line. Try to find your own path!', 'info');
-  //   return;
-  // }
-  
-  // // Strategy 5: Try exponential approach
-  // hintEquation = `${(goal.goalY / Math.exp(goal.goalX)).toFixed(3)}*e^x`;
-  
-  // if (!pathCollidesWithObstacle(hintEquation) && checkGoalReached(hintEquation)) {
-  //   state.hintPath = hintEquation;
-  //   drawLevel();
-  //   showStatus('Hint shown as dotted line. Try to find your own path!', 'info');
-  //   return;
-  // }
-  
-  // // If nothing works, just show the parabola anyway as a hint
-  // state.hintPath = `${a.toFixed(3)}*x^2`;
-  // drawLevel();
-  // showStatus('Hint path shown (may not avoid all obstacles). Use as inspiration!', 'info');
 }
 
-// Call your backend (Flask) to get an AI-generated hint equation.
-// IMPORTANT: This should call YOUR server, not Gemini directly, so your API key stays private.
-async function fetchGeminiHintEquation(levelInfo) {
-  // If you run Flask on a different port, update this URL.
-  // In production, you should use a relative URL like '/api/hint' behind the same domain.
-  const resp = await fetch('/api/hint', {
+function findLocalSolution({ goalX, goalY }) {
+  const offset = `(x - ${goalX})`;
+  const candidates = [`${goalY}`, `(${goalY}/${goalX})*x`];
+
+  for (const coefficient of [0.1, -0.1, 0.25, -0.25, 0.5, -0.5, 1, -1, 2, -2]) {
+    candidates.push(`${goalY} + (${coefficient})*${offset}`);
+    candidates.push(`${goalY} + (${coefficient})*${offset}^2`);
+  }
+  // Try curves that stay above or below obstacles until they approach the goal.
+  for (const edgeY of [gridConfig.yMin - 1, gridConfig.yMax + 1]) {
+    for (const width of [2, 1, 0.5, 0.25]) {
+      candidates.push(`${goalY} + (${edgeY} - ${goalY})*${offset}^2/(${offset}^2 + ${width}^2)`);
+    }
+  }
+
+  return candidates.find(isSolution);
+}
+
+async function getHint() {
+  const level = state.currentLevel;
+  if (!level || state.isAnimating) return;
+
+  const hintUrl = document.querySelector('meta[name="hint-api"]')?.content;
+  hintBtn.disabled = true;
+  try {
+    let equation;
+    if (hintUrl) {
+      showStatus('Thinking of a hint…', 'info');
+      equation = await fetchGeminiHintEquation(hintUrl, {
+        ...level,
+        xMin: gridConfig.xMin,
+        xMax: gridConfig.xMax,
+        yMin: gridConfig.yMin,
+        yMax: gridConfig.yMax
+      }).catch(() => null);
+    }
+    if (state.currentLevel !== level || state.isAnimating) return;
+
+    if (!isSolution(equation)) equation = findLocalSolution(level);
+    if (!equation) {
+      showStatus('No solution found for this layout. Try a curve around the obstacles.', 'info');
+      return;
+    }
+
+    state.hintPath = equation;
+    drawLevel();
+    showStatus(`Solution shown as a dotted line. Try ${equation}`, 'info');
+  } finally {
+    if (state.currentLevel === level && !state.isAnimating) hintBtn.disabled = false;
+  }
+}
+
+async function fetchGeminiHintEquation(url, level) {
+  const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(levelInfo)
+    body: JSON.stringify(level)
   });
+  if (!response.ok) return null;
 
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) {
-    const msg = data?.error || `Hint request failed (${resp.status})`;
-    throw new Error(msg);
-  }
-
-  // Expected shape: { equation: "..." }
-  return data.equation;
+  const { equation } = await response.json();
+  return equation;
 }
-
 
 // Procedural level generator
 function generateLevel() {
@@ -892,7 +814,10 @@ function generateLevel() {
 
 // Show status message
 function showStatus(message, type) {
-  statusBox.innerHTML = `<div class="status-box status-${type}">${message}</div>`;
+  const status = document.createElement('div');
+  status.className = `status-box status-${type}`;
+  status.textContent = message;
+  statusBox.replaceChildren(status);
 }
 
 // Update stats display
